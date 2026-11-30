@@ -29,7 +29,7 @@ Execute these phases in order. Read the referenced file before starting each pha
 - **Phase 0 is blocking for cookbook changes**: You MUST NOT modify cookbook files, create commits, or open a PR until the user has explicitly confirmed whether the work is a **full custom resource migration** or **incremental modernization**
 - **No silent scope downgrades**: If the cookbook is too large, risky, or messy to follow the structural rules in the chosen scope, stop and ask the user how to proceed. Do not quietly switch to an in-place or partial refactor
 - **Every phase needs explicit evidence**: At the end of each phase, output a markdown checklist for that phase's "Done when" items and state how each item was verified in the current session (for example `ls`, `rg`, `cat`, `cookstyle`, `chef exec rspec`, `kitchen test`)
-- **Verification gates action**: You MUST NOT invoke `/pr` until the outputs of `cookstyle`, `chef exec rspec`, and `kitchen test` have been shown in the current session
+- **Verification gates action**: Local PR body drafts may use `/pr` before verification. Publish a PR only after the outputs of `cookstyle`, `chef exec rspec`, and `kitchen test` have been shown in the current session
 - **Kitchen log monitoring, not stream dumping**: For long `kitchen test` runs, do not blindly
   stream or repeatedly tail raw stdout/stderr. Treat Kitchen output as an artifact: write a named
   run log, poll high-signal Kitchen/Chef/InSpec markers, and inspect `.kitchen/logs/<instance>.log`
@@ -453,5 +453,5 @@ If the user confirms, invoke the `/pr` skill to create the PR.
 - **No `supports` in InSpec `inspec.yml`**: The `supports: platform-family:` filter silently skips profiles in Dokken containers. Omit it entirely
 - **No lazy shell_out at compile time**: If a resource action needs `shell_out`, wrap it in a `lazy` block or move it inside a sub-resource's property. ChefSpec will reject compile-time `shell_out` calls
 - **Diplomat resources**: Resources that depend on external gems (e.g. `diplomat`) should NOT use `step_into` in ChefSpec — test resource declaration only, not inner convergence
-- **No PR before evidence**: Never invoke `/pr` until `cookstyle`, `chef exec rspec`, `kitchen test`, and the final structural audit have all been shown in the current session
+- **No PR before evidence**: Publish a PR only after `cookstyle`, `chef exec rspec`, `kitchen test`, and the final structural audit have all been shown in the current session
 - **Breaking migration PRs use `feat!`**: Attribute-to-resource migrations remove public node attributes and recipes, so they require a breaking conventional commit/PR title to force a major release

@@ -11,8 +11,8 @@ description: >-
 
 This skill replaces `github-pr`. For PR body drafts and edits, use the format
 below. For GitHub branch pushes and PR publication, follow the applicable
-workflow steps. Use `main` as the PR base
-unless the user explicitly chooses another branch.
+workflow steps. Before preparing a new PR, set `<base>` to the branch the user
+explicitly requests, or `main` by default. Use the selected base throughout.
 
 Run GitHub CLI commands with elevated network access. Check `gh auth status` before the first GitHub write and ask the user to run `gh auth login` if authentication fails.
 
@@ -23,23 +23,16 @@ Run GitHub CLI commands with elevated network access. Check `gh auth status` bef
 - Inspect `git status --short`, `git diff`, and `git diff --cached` before staging anything.
 - Identify the exact files that belong to the requested work. Preserve unrelated staged, unstaged, and untracked changes.
 - Check whether the current branch already has a PR with `gh pr list --head <branch> --state all`. If it has an open PR, verify and summarize that PR instead of creating a duplicate. If it is closed or merged, do not reuse the branch without explicit user direction.
-- Refresh `origin/main` before creating a new feature branch. Do not silently rebase, reset, stash, or rewrite any worktree state.
+- Refresh `origin/<base>` before creating a new feature branch. Do not silently rebase, reset, stash, or rewrite any worktree state.
 
 ### 2. Create or verify the feature branch
 
 - Never commit the requested work directly on `main`.
-- If starting from `main`, create a branch from refreshed `origin/main` with `git switch -c codex/<type>-<short-slug> origin/main`.
+- If starting from the default branch or the selected base, create a feature branch from refreshed `origin/<base>` with `git switch -c codex/<type>-<short-slug> origin/<base>`.
 - If the current branch is detached, create an appropriately named branch before committing. If it is an existing feature branch, confirm that it is the intended branch and does not already have a conflicting PR.
 - Prefer `codex/` branch names, with an appropriate type such as `feat`, `fix`, `docs`, `chore`, or `refactor`.
 
-### 3. Summarize and stage only the selected changes
-
-- Summarize the selected diff in plain language before writing the commit message.
-- Produce a concise conventional commit subject that describes the user-visible intent. Keep it under 50 characters when practical.
-- Stage explicit paths only: `git add -- <selected-paths>`. Never use `git add .` or `git add -A` by default.
-- Inspect `git diff --cached --stat` and run `git diff --cached --check` before committing. If unrelated files are staged, stop and ask the user which changes belong in the PR.
-
-### 4. Verify the change
+### 3. Verify the change
 
 - Identify the repository's normal validation commands from its documented project contract, CI configuration, or task runner.
 - Check that automated tests exercise the changed behaviours the PR claims to
@@ -49,6 +42,18 @@ Run GitHub CLI commands with elevated network access. Check `gh auth status` bef
 - Run the relevant checks before publishing. For documentation-only work, use focused validation such as repository-provided linting plus `git diff --check` when no runtime test applies.
 - Report the exact commands and outcomes. Do not claim tests passed when they were not run.
 - If required validation fails because of this change, fix it before publishing. If it is demonstrably pre-existing, report that evidence and ask whether to publish a draft PR.
+
+### 4. Summarize and stage only the selected changes
+
+- Summarize the selected diff in plain language before writing the commit message.
+- Produce a concise conventional commit subject that describes the user-visible intent. Keep it under 50 characters when practical.
+- Stage explicit paths only: `git add -- <selected-paths>`. Never use `git add .` or `git add -A` by default.
+- Inspect `git diff --cached --stat` and run `git diff --cached --check` before committing. If unrelated files are staged, stop and ask the user which changes belong in the PR.
+
+- Include the selected tests added or updated during verification. Compare the
+  staged paths with the files that were tested. If any selected file changes
+  after verification, rerun the affected checks and repeat explicit-path staging
+  and staged-diff checks before committing.
 
 ### 5. Commit and push
 
@@ -62,12 +67,12 @@ Run GitHub CLI commands with elevated network access. Check `gh auth status` bef
 - Use explicit, non-interactive GitHub CLI arguments:
 
   ```fish
-  gh pr create --base main --head <branch> --title "<conventional subject>" --body "<PR body>"
+  gh pr create --base <base> --head <branch> --title "<conventional subject>" --body "<PR body>"
   ```
 
 - Write the PR body using the format below.
 - Verify the created or existing PR with `gh pr view <number> --json number,url,state,isDraft,baseRefName,headRefName,title`.
-- Report the PR URL, branch, commit, base (`main`), validation results, and any known follow-up.
+- Report the PR URL, branch, commit, selected base, validation results, and any known follow-up.
 
 ## PR body
 
@@ -94,6 +99,7 @@ template allows.
 
 ## Write Safety
 
+- Use ordinary Git for commit-only requests.
 - Follow the requested scope. A push request ends with the push. A PR draft,
   status check, or body edit requires only the actions needed for that request.
 - Do not amend existing commits, force-push, rebase, reset, stash, close PRs, or alter unrelated files unless the user explicitly asks.
@@ -103,4 +109,4 @@ template allows.
 
 ## Completion Criteria
 
-A publication request is complete only when the selected change is committed, pushed to its intended feature branch, represented by one verified PR against `main`, and accompanied by an accurate validation summary.
+A publication request is complete only when the selected change is committed, pushed to its intended feature branch, represented by one verified PR against the selected base, and accompanied by an accurate validation summary.
