@@ -118,12 +118,12 @@
       "installedAt": "2026-07-14T12:10:33.766Z",
       "updatedAt": "2026-07-14T12:10:33.766Z"
     },
-    "github-pr": {
+    "pr": {
       "source": "damacus/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/damacus/skills.git",
-      "skillPath": "skills/workflow/github-pr/SKILL.md",
-      "skillFolderHash": "af444019ee31f0cbbfeb98364a9d3f4e1fe21410",
+      "skillPath": "skills/workflow/pr/SKILL.md",
+      "skillFolderHash": "7f6a72503d31635a4fc1f2bd33bc07bc276d09cf",
       "installedAt": "2026-05-20T14:02:51.854Z",
       "updatedAt": "2026-07-14T12:10:33.767Z"
     },
