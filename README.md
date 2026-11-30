@@ -27,6 +27,8 @@ Each skill is self-contained. The contract is simple: if a tool or agent knows h
 
 ## Notable Skills
 
+[`/pr`](./skills/pr/SKILL.md) replaces `github-pr`. Its canonical source is [damacus/skills](https://github.com/damacus/skills/tree/main/skills/workflow/pr).
+
 [`skills/ruby`](./skills/ruby) is the single entry point for Ruby ecosystem work. It discovers the repository's framework and tooling before routing to focused guidance for Rails, RSpec, Minitest, Cucumber, SimpleCov, RuboCop, RubyCritic, PostgreSQL, typing, security, and related workflows.
 
 The standalone consulting skills under folders such as [`skills/standup`](./skills/standup), [`skills/prior-art`](./skills/prior-art), and [`skills/test-driven-development`](./skills/test-driven-development) adapt complementary workflows from Thoughtbot's Rails Consultant project. They are agent-neutral and deliberately remain separate from the Ruby router.

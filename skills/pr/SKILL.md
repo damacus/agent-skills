@@ -1,13 +1,18 @@
 ---
-name: github-pr
-description: Prepare, verify, and publish a scoped GitHub pull request. Use when the user asks to commit local work, push a feature branch, or create or verify a GitHub PR. This workflow always uses main as the PR base branch.
+name: pr
+description: >-
+  Write or revise a pull request body, or push a GitHub branch, open a GitHub
+  pull request, or verify its publication.
 ---
 
-# GitHub Pull Request Workflow
+# Pull Request Workflow
 
 > Upstream attribution: Adapted from the original [`github-pr` skill](https://github.com/damacus/skills/blob/b97d545a1099c1096bbaf9e346f833526b849a56/skills/workflow/github-pr/SKILL.md) authored by Dan Webb in `damacus/skills` commit `b97d545`.
 
-Use this skill to take an explicitly selected local change through a conventional commit, push, and GitHub pull request. `main` is always the base branch. Do not discover or substitute another default branch unless the user explicitly overrides this rule.
+This skill replaces `github-pr`. For PR body drafts and edits, use the format
+below. For GitHub branch pushes and PR publication, follow the applicable
+workflow steps. Use `main` as the PR base
+unless the user explicitly chooses another branch.
 
 Run GitHub CLI commands with elevated network access. Check `gh auth status` before the first GitHub write and ask the user to run `gh auth login` if authentication fails.
 
@@ -37,8 +42,12 @@ Run GitHub CLI commands with elevated network access. Check `gh auth status` bef
 ### 4. Verify the change
 
 - Identify the repository's normal validation commands from its documented project contract, CI configuration, or task runner.
+- Check that automated tests exercise the changed behaviours the PR claims to
+  verify. Add or update focused tests for new behaviour and regressions that CI
+  can exercise. For behaviours CI cannot exercise, run a targeted manual check
+  when the required environment is available.
 - Run the relevant checks before publishing. For documentation-only work, use focused validation such as repository-provided linting plus `git diff --check` when no runtime test applies.
-- Report the exact commands and outcomes in the task conversation, not the PR description. Do not claim tests passed when they were not run.
+- Report the exact commands and outcomes. Do not claim tests passed when they were not run.
 - If required validation fails because of this change, fix it before publishing. If it is demonstrably pre-existing, report that evidence and ask whether to publish a draft PR.
 
 ### 5. Commit and push
@@ -56,42 +65,37 @@ Run GitHub CLI commands with elevated network access. Check `gh auth status` bef
   gh pr create --base main --head <branch> --title "<conventional subject>" --body "<PR body>"
   ```
 
-- Write the title and body using the PR description style below.
-- Do not add a Verification, Testing, Test Plan, or CI Results section. Keep validation evidence in the task conversation.
-- Include upgrade instructions or breaking changes only when readers need to act on them.
+- Write the PR body using the format below.
 - Verify the created or existing PR with `gh pr view <number> --json number,url,state,isDraft,baseRefName,headRefName,title`.
 - Report the PR URL, branch, commit, base (`main`), validation results, and any known follow-up.
 
-## PR Description Style
+## PR body
 
-The title and opening paragraph must pass the **passer-by test**: could someone unfamiliar with the task understand what changed and why it matters?
+Adapted from [Matt Pocock’s /pr skill](https://www.aihero.dev/skills-pr#the-template).
+Use Markdown H2 headings in this order. When the repository requires a PR
+template, fill its corresponding sections and add any missing H2 sections the
+template allows.
 
-- Say what was added, removed, fixed or improved in simple terms.
-- Lead with the change users or maintainers will notice and why it helps them.
-- Prefer one short paragraph and a few concrete bullets. Use headings only when they help the reader.
-- Keep technical detail only when it is needed to understand the change or take an upgrade action. Explain necessary project terms; avoid internal implementation jargon.
-- Do not repeat anything CI measures or reports: test counts, pass/fail results, lint or formatting results, coverage, build status, check commands, job lists or routine validation checklists.
-- Omit branch synchronisation, merge-conflict resolution, commit hashes and the history of the work from the description.
-- State compatibility changes and required user actions clearly, without burying them in implementation details.
-- Read the title and opening paragraph on their own before publishing. Replace vague claims such as "modernise the architecture" with the actual improvement.
-
-Example:
-
-```markdown
-Makes removing HAProxy configuration safer and adds clearer setup instructions.
-
-* Adds a migration guide with examples for common setups.
-* Fixes installation on newer Linux releases.
-* Keeps unrelated configuration when removing an entry.
-
-## Upgrading
-
-Debian 12 or newer is now required. Removing a user list removes the whole list.
-```
+- `## Summary` — Say what changes and why. Include an issue-closing reference
+  when applicable. Use a short diff, pseudocode, or diagram when it makes the
+  change easier to understand.
+- `## Verification` — Name the changed behaviours that automated tests cover
+  and what they assert. Link to specific tests where useful. Show a before and
+  after when available, such as a regression test failing on the base and
+  passing on the branch. Keep routine lint output, test totals, and CI status
+  in the task report. State any material gap in coverage.
+- `## Manual verification` — Include this section when relevant behaviour
+  requires an environment or capability unavailable in CI. Say why CI cannot
+  exercise it, what was checked, and what was observed. Name the environment
+  and any material limits. If a required check is pending, say so.
+- `## Merge Danger` — Include this section only for high-risk changes.
+  Explain what makes the change high risk, what could break, who would be
+  affected, and any effects that reverting the commit would leave behind.
 
 ## Write Safety
 
-- Invoking this skill to publish authorizes the normal commit, push, and PR-creation sequence. If the user asks only for a draft, analysis, status, or a commit without a PR, stop at that boundary.
+- Follow the requested scope. A push request ends with the push. A PR draft,
+  status check, or body edit requires only the actions needed for that request.
 - Do not amend existing commits, force-push, rebase, reset, stash, close PRs, or alter unrelated files unless the user explicitly asks.
 - Do not create a duplicate PR. Existing PR status is a result to report, not an error to work around.
 - Do not add reviewers, labels, assignees, projects, or milestones unless the user requests them.
@@ -99,4 +103,4 @@ Debian 12 or newer is now required. Removing a user list removes the whole list.
 
 ## Completion Criteria
 
-A publication request is complete only when the selected change is committed, pushed to its intended feature branch, represented by one verified PR against `main`, and accompanied by an accurate validation summary in the task conversation. Keep CI-measured results out of the PR description.
+A publication request is complete only when the selected change is committed, pushed to its intended feature branch, represented by one verified PR against `main`, and accompanied by an accurate validation summary.
