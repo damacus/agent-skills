@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require "date"
 require "pathname"
 require "yaml"
 
@@ -112,7 +113,7 @@ def frontmatter(path, errors)
     return {}
   end
 
-  YAML.safe_load(lines[1...closing_index].join, aliases: false) || {}
+  YAML.safe_load(lines[1...closing_index].join, permitted_classes: [Date], aliases: false) || {}
 rescue Psych::SyntaxError => e
   errors << "#{relative(path)}: invalid YAML frontmatter: #{e.message.lines.first.strip}"
   {}
